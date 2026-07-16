@@ -1,0 +1,11 @@
+node_modules
+dist
+dist-ts
+.env
+coverage
+playwright-report
+test-results
+*.log
+*.tsbuildinfo
+hidden-chess-*.png
+hidden-chess-ui.png

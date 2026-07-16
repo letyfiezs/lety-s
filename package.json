@@ -1,0 +1,39 @@
+{
+  "name": "hidden-chess",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "concurrently \"npm run dev:server\" \"npm run dev:client\"",
+    "dev:client": "npm --workspace @hidden-chess/client run dev",
+    "dev:server": "npm --workspace @hidden-chess/server run dev",
+    "build": "npm --workspace @hidden-chess/game-core run build && npm --workspace @hidden-chess/client run build && npm --workspace @hidden-chess/server run build",
+    "start": "npm --workspace @hidden-chess/server run start",
+    "test": "npm run test:unit && npm run test:integration",
+    "test:unit": "vitest run packages/game-core/tests",
+    "test:integration": "vitest run tests/integration",
+    "test:e2e": "playwright test",
+    "typecheck": "tsc -b",
+    "lint": "eslint .",
+    "format": "prettier --write ."
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.31.0",
+    "@playwright/test": "^1.45.3",
+    "@types/node": "^20.14.10",
+    "@types/react": "^18.3.3",
+    "@types/react-dom": "^18.3.0",
+    "@vitejs/plugin-react": "^4.3.1",
+    "concurrently": "^8.2.2",
+    "eslint": "^9.31.0",
+    "globals": "^15.8.0",
+    "prettier": "^3.3.3",
+    "typescript": "^5.5.3",
+    "typescript-eslint": "^8.37.0",
+    "vitest": "^2.0.4"
+  }
+}
