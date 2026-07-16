@@ -14,7 +14,7 @@ interface RoomView {
 }
 
 const socket = io();
-const icons: Record<string, string> = { KING: "♔", QUEEN: "♕", ROOK: "♖", BISHOP: "♗", KNIGHT: "♘", PAWN: "♙" };
+const icons: Record<string, string> = { KING: "\u2654", QUEEN: "\u2655", ROOK: "\u2656", BISHOP: "\u2657", KNIGHT: "\u2658", PAWN: "\u2659" };
 const files = ["a", "b", "c", "d", "e", "f", "g", "h"] as const;
 const allTypes = ["KING", "QUEEN", "ROOK", "BISHOP", "KNIGHT", "PAWN"] as const;
 type GuessBook = Record<string, PieceType[]>;
@@ -209,7 +209,7 @@ function App() {
         <section className="hero-shell">
           <div className="hero-copy">
             <div className="brandmark"><Crown size={54} /> ?</div>
-            <p className="eyebrow">Нууц Шатар</p>
+            <p className="eyebrow">Hidden information chess</p>
             <h1>{tr.title}</h1>
             <p>{tr.subtitle}</p>
             <div className="hero-stats">
@@ -316,7 +316,7 @@ function App() {
           </aside>
         </section>
       )}
-      {state.phase === "GAME_OVER" && <Modal title={tr.gameOver} actionLabel={tr.backToMenu} onClose={returnToLanding}>Winner: {state.winner} · {state.winReason}</Modal>}
+      {state.phase === "GAME_OVER" && <Modal title={tr.gameOver} actionLabel={tr.backToMenu} onClose={returnToLanding}>Winner: {state.winner} - {state.winReason}</Modal>}
       {toast && <div className="toast" onAnimationEnd={() => setToast("")}>{toast}</div>}
     </main>
   );
@@ -434,11 +434,11 @@ function SetupTray({
 }
 
 function PlayerList({ room }: { room: RoomView }) {
-  return <div className="players">{room.players.map((player) => <div className="player" key={player.color}><b>{player.nickname}</b><span>{player.color} · {player.connected ? "online" : "offline"} · {player.ready ? "ready" : "setup"}</span></div>)}</div>;
+  return <div className="players">{room.players.map((player) => <div className="player" key={player.color}><b>{player.nickname}</b><span>{player.color} / {player.connected ? "online" : "offline"} / {player.ready ? "ready" : "setup"}</span></div>)}</div>;
 }
 
 function MoveLog({ state }: { state: SerializedState }) {
-  return <ol className="moves">{state.moves.map((move, index) => <li key={index}>{move.moveNo}. {move.publicId}: {move.from} → {move.to}{move.capturePublicId ? ` × ${move.capturePublicId}` : ""}{move.promotion ? " = Q" : ""}{move.declaration ? ` · ${move.declaration}` : ""}</li>)}</ol>;
+  return <ol className="moves">{state.moves.map((move, index) => <li key={index}>{move.moveNo}. {move.publicId}: {move.from} -&gt; {move.to}{move.capturePublicId ? ` x ${move.capturePublicId}` : ""}{move.promotion ? " = Q" : ""}{move.declaration ? ` / ${move.declaration}` : ""}</li>)}</ol>;
 }
 
 function GuessPanel({
