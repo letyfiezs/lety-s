@@ -9,3 +9,5 @@ test-results
 *.tsbuildinfo
 hidden-chess-*.png
 hidden-chess-ui.png
+
+.vercel

@@ -30,6 +30,7 @@ import {
   joinRoom,
   markReady,
   maybeBotAct,
+  leaveRoom,
   move,
   randomizeSetup,
   reconnect,
@@ -195,6 +196,13 @@ io.on("connection", (socket) => {
     withRoom(socket.id, payload, (input) => roomActionSchema.parse(input), (roomCode) => {
       const room = getRoom(roomCode);
       resignRoom(room, findPlayer(room, socket.id));
+    })
+  );
+
+  socket.on("room:leave", (payload) =>
+    withRoom(socket.id, payload, (input) => roomActionSchema.parse(input), (roomCode) => {
+      const room = getRoom(roomCode);
+      leaveRoom(room, findPlayer(room, socket.id));
     })
   );
 

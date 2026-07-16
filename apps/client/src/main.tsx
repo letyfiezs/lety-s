@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { io } from "socket.io-client";
-import { Copy, Crown, Flag, HelpCircle, Hourglass, ShieldQuestion, Shuffle, Swords, Volume2, VolumeX } from "lucide-react";
+import { Copy, Crown, Flag, HelpCircle, Home, Hourglass, LogOut, ShieldQuestion, Shuffle, Swords, Volume2, VolumeX } from "lucide-react";
 import { legalMovesFor, type Color, type PieceType, type SerializedState, type Square } from "@hidden-chess/game-core";
 import { t, type Lang } from "./i18n";
 import "./styles.css";
@@ -44,9 +44,8 @@ function App() {
   const tr = t[lang];
 
   useEffect(() => {
-    const savedCode = localStorage.getItem("roomCode");
-    const reconnectToken = localStorage.getItem("reconnectToken");
-    if (savedCode && reconnectToken) socket.emit("room:reconnect", { roomCode: savedCode, reconnectToken });
+    localStorage.removeItem("roomCode");
+    localStorage.removeItem("reconnectToken");
     socket.on("room:created", (payload) => {
       setColor(payload.color);
       setRoomCode(payload.roomCode);
@@ -164,6 +163,7 @@ function App() {
   }
 
   function returnToLanding() {
+    if (roomCode) socket.emit("room:leave", { roomCode, actionId: actionId() });
     localStorage.removeItem("roomCode");
     localStorage.removeItem("reconnectToken");
     setRoom(null);
@@ -248,6 +248,9 @@ function App() {
         <button onClick={() => navigator.clipboard.writeText(room.code).then(() => setToast(tr.copied))} aria-label="copy">
           <Copy size={18} />
         </button>
+        <button className="ghost compact-action" onClick={returnToLanding} aria-label={tr.backToMenu}>
+          <Home size={18} /> {tr.backToMenu}
+        </button>
         <button onClick={() => setSound(!sound)} aria-label={tr.sound}>{sound ? <Volume2 size={18} /> : <VolumeX size={18} />}</button>
         <select value={lang} onChange={(event) => setLang(event.target.value as Lang)}><option value="mn">MN</option><option value="en">EN</option></select>
       </header>
@@ -264,6 +267,7 @@ function App() {
             <div className="actions">
               <button onClick={randomize}><Shuffle size={18} /> {tr.randomize}</button>
               <button className="primary-action" disabled={state.phase !== "SETUP" || !ownSetupComplete || me?.ready} onClick={ready}>{tr.ready}</button>
+              <button className="ghost" onClick={returnToLanding}><LogOut size={18} /> {tr.backToMenu}</button>
             </div>
             {selectedPiece && <p className="hint">{tr.selected}: {selectedPiece.publicId} {selectedPiece.ownType}</p>}
           </aside>
@@ -278,6 +282,7 @@ function App() {
               <p>{tr.turn}: {state.turn}</p>
             </div>
             <PlayerList room={room} />
+            <button className="ghost" onClick={returnToLanding}><Home size={18} /> {tr.backToMenu}</button>
             <button onClick={() => socket.emit("game:resign", { roomCode, actionId: actionId() })}><Flag size={18} /> {tr.resign}</button>
             {state.phase === "DECLARE_WINDOW" && state.declare?.by === color && (
               <div className="declare declare-live">
@@ -311,7 +316,7 @@ function App() {
           </aside>
         </section>
       )}
-      {state.phase === "GAME_OVER" && <Modal title={tr.gameOver} onClose={returnToLanding}>Winner: {state.winner} · {state.winReason}</Modal>}
+      {state.phase === "GAME_OVER" && <Modal title={tr.gameOver} actionLabel={tr.backToMenu} onClose={returnToLanding}>Winner: {state.winner} · {state.winReason}</Modal>}
       {toast && <div className="toast" onAnimationEnd={() => setToast("")}>{toast}</div>}
     </main>
   );
@@ -507,8 +512,8 @@ function GuessPanel({
   );
 }
 
-function Modal({ title, children, onClose }: { title: string; children: React.ReactNode; onClose: () => void }) {
-  return <div className="modal-backdrop" role="dialog" aria-modal="true"><div className="modal"><h2>{title}</h2><p>{children}</p><button onClick={onClose}>OK</button></div></div>;
+function Modal({ title, children, actionLabel = "OK", onClose }: { title: string; children: React.ReactNode; actionLabel?: string; onClose: () => void }) {
+  return <div className="modal-backdrop" role="dialog" aria-modal="true"><div className="modal"><h2>{title}</h2><p>{children}</p><button onClick={onClose}>{actionLabel}</button></div></div>;
 }
 
 createRoot(document.getElementById("root")!).render(<App />);

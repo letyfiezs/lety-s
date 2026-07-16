@@ -173,6 +173,13 @@ export function resignRoom(room: Room, player: PlayerRecord): void {
   room.state = resign(room.state, player.color);
 }
 
+export function leaveRoom(room: Room, player: PlayerRecord): void {
+  player.connected = false;
+  player.ready = false;
+  delete player.socketId;
+  room.updatedAt = Date.now();
+}
+
 export function roomView(room: Room, color: Color) {
   return {
     code: room.code,
@@ -206,17 +213,21 @@ export function maybeBotAct(room: Room): void {
     randomizeSetup(room, bot.color);
     bot.ready = true;
   }
-  if (room.state.turn !== bot.color && room.state.declare?.by !== bot.color) return;
-  const decision = chooseBotDecision(room.state, bot.color);
-  try {
-    if (decision.type === "MOVE" && decision.pieceId && decision.to) {
-      room.state = makeMove(room.state, randomUUID(), decision.pieceId, decision.to);
-    } else if (decision.type === "DECLARE" && decision.targetId) {
-      room.state = declareCheck(room.state, randomUUID(), decision.targetId);
-    } else if (decision.type === "END_DECLARE") {
-      room.state = finishTurn(room.state);
+  for (let step = 0; step < 4; step += 1) {
+    if (room.state.phase === "GAME_OVER") return;
+    if (room.state.turn !== bot.color && room.state.declare?.by !== bot.color) return;
+    const decision = chooseBotDecision(room.state, bot.color);
+    try {
+      if (decision.type === "MOVE" && decision.pieceId && decision.to) {
+        room.state = makeMove(room.state, randomUUID(), decision.pieceId, decision.to);
+      } else if (decision.type === "DECLARE" && decision.targetId) {
+        room.state = declareCheck(room.state, randomUUID(), decision.targetId);
+      } else if (decision.type === "END_DECLARE") {
+        room.state = finishTurn(room.state);
+      }
+    } catch {
+      if (room.state.phase === "DECLARE_WINDOW") room.state = finishTurn(room.state);
+      return;
     }
-  } catch {
-    if (room.state.phase === "DECLARE_WINDOW") room.state = finishTurn(room.state);
   }
 }
